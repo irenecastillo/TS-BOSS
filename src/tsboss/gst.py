@@ -20,7 +20,7 @@ class GSTNode:
             parents.remove(add)
             branch = GSTNode(self.tree, add, score)
             if score > self.grow_score: self.branches.append(branch)
-        self.branches.sort()
+        self.branches.sort(reverse=self.tree.descending)
 
     def shrink(self, parents):
         self.remove = []
@@ -53,9 +53,13 @@ class GSTNode:
 
 class GST:
 
-    def __init__(self, vertex, score=None):
+    def __init__(self, vertex, score=None, descending=False):
+        # descending=False: branches sorted by increasing grow score (original
+        # Python BOSS, used for PGM 2026); True: best candidate first, as in
+        # the BOSS paper and Tetrad.
         self.vertex = vertex
         self.score = score
+        self.descending = descending
         self.root = GSTNode(self)
         self.forbidden = [vertex]
         self.required = []

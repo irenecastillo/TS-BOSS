@@ -38,3 +38,31 @@ def test_qrbic_matches_bic():
 
 def test_fractional_pd_is_kept():
     assert TSBOSS(lag_max=1, pd=0.5).pd == 0.5
+
+
+def test_grow_order_default_is_ascending():
+    data = pp.DataFrame(simulate())
+    g_def = TSBOSS(lag_max=1, rng=default_rng(0)).run_tsboss(data, get_mpdag=True).dag["graph"]
+    g_asc = TSBOSS(lag_max=1, rng=default_rng(0)).run_tsboss(
+        data, get_mpdag=True, grow_order="ascending").dag["graph"]
+    assert (g_def == g_asc).all()
+
+
+def test_grow_order_branches_are_sorted():
+    from tsboss.gst import GST
+    from tsboss.scores import BIC
+    X = np.random.default_rng(1).standard_normal((500, 5))
+    X[:, 4] += X[:, 0] + 0.5 * X[:, 1] + 0.2 * X[:, 2]
+    for descending in (False, True):
+        tree = GST(4, BIC(X), descending=descending)
+        tree.trace([0, 1, 2, 3])
+        scores = [b.grow_score for b in tree.root.branches]
+        assert len(scores) > 1
+        assert scores == sorted(scores, reverse=descending)
+
+
+def test_grow_order_invalid_value():
+    import pytest
+    data = pp.DataFrame(simulate())
+    with pytest.raises(ValueError):
+        TSBOSS(lag_max=1).run_tsboss(data, grow_order="random")
