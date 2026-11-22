@@ -244,7 +244,7 @@ class TSBOSS:
         unrolled_data = array.T
         return unrolled_data, N
 
-    def run_tsboss(self, data, iid_data=False, get_mpdag=False, verbose=None, pc_alpha=0.01, score_class=BIC):
+    def run_tsboss(self, data, iid_data=False, get_mpdag=False, verbose=None, pc_alpha=0.01, score_class=None):
         """
         Fit the TS-BOSS algorithm to discover causal structure.
         
@@ -276,7 +276,7 @@ class TSBOSS:
         self.N_ = N
         
         # Initialize BIC scoring function
-        score = score_class(data_unrolled, pd=self.pd)
+        score = (score_class or BIC)(data_unrolled, pd=self.pd)
         
         # Initial ordering: all variables (lagged + current)
         order = [v for v in range((self.lag_max + 1) * N)]
