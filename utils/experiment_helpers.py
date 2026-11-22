@@ -357,7 +357,7 @@ def run_experiments(
                         # ===== TS-BOSS =====
                         try:
                             t0 = time.time()
-                            ts_boss = TSBOSS(lag_max=lag_max)
+                            ts_boss = TSBOSS(lag_max=lag_max, rng=np.random.default_rng(graph_seed))
                             ts_boss.run_tsboss(dataframe, get_mpdag=False, verbose=False)
                             t_algo = time.time() - t0
 
@@ -462,7 +462,7 @@ def run_experiments(
                             )
 
                             t0 = time.time()
-                            ts_boss_iid = TSBOSS(lag_max=lag_max)
+                            ts_boss_iid = TSBOSS(lag_max=lag_max, rng=np.random.default_rng(graph_seed))
                             ts_boss_iid.run_tsboss(data_iid, iid_data=True, get_mpdag=False, verbose=False)
                             t_algo_iid = time.time() - t0
 
@@ -711,7 +711,7 @@ def run_experiments_pcmci005(
                         # ===== TS-BOSS =====
                         try:
                             t0 = time.time()
-                            ts_boss = TSBOSS(lag_max=lag_max)
+                            ts_boss = TSBOSS(lag_max=lag_max, rng=np.random.default_rng(graph_seed))
                             ts_boss.run_tsboss(dataframe, get_mpdag=False, verbose=False)
                             t_algo = time.time() - t0
 
@@ -827,7 +827,7 @@ def run_experiments_pcmci005(
                             )
 
                             t0 = time.time()
-                            ts_boss_iid = TSBOSS(lag_max=lag_max)
+                            ts_boss_iid = TSBOSS(lag_max=lag_max, rng=np.random.default_rng(graph_seed))
                             ts_boss_iid.run_tsboss(data_iid, iid_data=True, get_mpdag=False, verbose=False)
                             t_algo_iid = time.time() - t0
 
