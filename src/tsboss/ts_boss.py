@@ -62,15 +62,16 @@ class TSBOSS:
     ----------
     lag_max : int
         Maximum time lag used for unrolling.
-    pd : int, default=2
-        Polynomial degree passed to BIC (as in original BOSS code).
+    pd : float, default=2.0
+        Penalty discount passed to BIC (as in original BOSS code); the edge
+        penalty is pd / 4 * log(n) / n. Fractional values are allowed.
     rng : numpy.random.Generator, optional
         Random number generator used to shuffle variables during search.
     """
 
-    def __init__(self, lag_max: int, pd: int = 2, rng=None):
+    def __init__(self, lag_max: int, pd: float = 2.0, rng=None):
         self.lag_max = int(lag_max)
-        self.pd = int(pd)
+        self.pd = float(pd)
         self.rng = rng if rng is not None else default_rng()
         self.verbose = False
 

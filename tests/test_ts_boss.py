@@ -34,3 +34,7 @@ def test_qrbic_matches_bic():
     g_bic = TSBOSS(lag_max=1, rng=default_rng(0)).run_tsboss(data, get_mpdag=True).dag["graph"]
     g_qr = TSBOSS(lag_max=1, rng=default_rng(0)).run_tsboss(data, get_mpdag=True, score_class=QRBIC).dag["graph"]
     assert (g_bic == g_qr).all()
+
+
+def test_fractional_pd_is_kept():
+    assert TSBOSS(lag_max=1, pd=0.5).pd == 0.5
