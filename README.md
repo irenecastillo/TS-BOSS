@@ -106,6 +106,25 @@ jupyter notebook notebooks/TS-BOSSY_notebook_experiments.ipynb
 
 `notebooks/causal_chamber_experiment.ipynb` evaluates the methods on the wind-tunnel dataset `wt_walks_v1` from the [Causal Chamber](https://github.com/juangamella/causal-chamber) project. The dataset is downloaded automatically into `data/causal_chamber/` the first time the notebook runs (requires the `causalchamber` package, included in `requirements.txt`).
 
+## Usage and options
+
+```python
+import numpy as np
+from tigramite import data_processing as pp
+from src.tsboss.ts_boss import TSBOSS
+from src.tsboss.scores import QRBIC
+
+model = TSBOSS(lag_max=3, pd=2.0, rng=np.random.default_rng(0))
+model.run_tsboss(pp.DataFrame(data), get_mpdag=True)
+```
+
+The defaults reproduce the results of the PGM 2026 paper (tag `pgm2026`). Two options are available and do not change the defaults:
+
+- `score_class` (default `BIC`): score used in the search. `QRBIC` computes the same BIC from a QR decomposition of the standardized data instead of a Cholesky factorization of the correlation matrix, so it also works when the correlation matrix is close to singular (e.g. near a unit root).
+- `grow_order` (default `'ascending'`): order of the branches in the grow-shrink trees. `'ascending'` is the behavior of the original Python BOSS code, used in the paper. `'descending'` tries the best candidate first, as in the BOSS paper and in Tetrad.
+
+The search shuffles the variables at each pass. Pass `rng=np.random.default_rng(seed)` to `TSBOSS` for reproducible runs; without it the generator is not seeded.
+
 ## Tests
 
 ```bash
@@ -120,7 +139,7 @@ pytest tests/
 
 **TS-BOSS Implementation** (`src/tsboss/`)
 - `src/tsboss/ts_boss.py` — Core BOSS adaptation for time series
-- `src/tsboss/scores.py` — Score computations (BIC, other variants)
+- `src/tsboss/scores.py` — Score computations (`BIC`, and `QRBIC`, a QR-based version of the same score)
 - `src/tsboss/gst.py`, `src/tsboss/tsdag_to_tsmpdag.py` — Grow-Shrink search and DAG-to-MPDAG conversion utilities
 
 **TS-FGES Wrapper** (`src/tsfges/`)

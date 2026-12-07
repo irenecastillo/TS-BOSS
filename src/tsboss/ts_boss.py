@@ -50,7 +50,7 @@ import numpy as np
 from numpy import zeros
 from numpy.random import default_rng
 
-from .scores import BIC
+from .scores import BIC, QRBIC
 from .gst import GST
 from .tsdag_to_tsmpdag import tsdag_to_tsmpdag
 
@@ -62,15 +62,16 @@ class TSBOSS:
     ----------
     lag_max : int
         Maximum time lag used for unrolling.
-    pd : int, default=2
-        Polynomial degree passed to BIC (as in original BOSS code).
+    pd : float, default=2.0
+        Penalty discount passed to BIC (as in original BOSS code); the edge
+        penalty is pd / 4 * log(n) / n. Fractional values are allowed.
     rng : numpy.random.Generator, optional
         Random number generator used to shuffle variables during search.
     """
 
-    def __init__(self, lag_max: int, pd: int = 2, rng=None):
+    def __init__(self, lag_max: int, pd: float = 2.0, rng=None):
         self.lag_max = int(lag_max)
-        self.pd = int(pd)
+        self.pd = float(pd)
         self.rng = rng if rng is not None else default_rng()
         self.verbose = False
 
@@ -244,7 +245,8 @@ class TSBOSS:
         unrolled_data = array.T
         return unrolled_data, N
 
-    def run_tsboss(self, data, iid_data=False, get_mpdag=False, verbose=None, pc_alpha=0.01):
+    def run_tsboss(self, data, iid_data=False, get_mpdag=False, verbose=None, pc_alpha=0.01, score_class=None,
+                   grow_order='ascending'):
         """
         Fit the TS-BOSS algorithm to discover causal structure.
         
@@ -256,6 +258,12 @@ class TSBOSS:
             If True, treat data as independent and identically distributed (IID) and dont unroll
         get_mpdag : bool, default=True
             If True, convert DAG to MPDAG using PCMCI+ orientation rules
+        score_class : class, default=BIC
+            Score to use; pass QRBIC for a numerically stable BIC.
+        grow_order : {'ascending', 'descending'}, default='ascending'
+            Order of the grow-shrink tree branches. 'ascending' reproduces
+            PGM 2026 (original Python BOSS); 'descending' follows the BOSS
+            paper and Tetrad (best candidate first).
         
         Returns:
         --------
@@ -273,14 +281,16 @@ class TSBOSS:
             data_unrolled, N = self._unroll_data(data)
         self.N_ = N
         
+        if grow_order not in ('ascending', 'descending'):
+            raise ValueError("grow_order must be 'ascending' or 'descending'")
         # Initialize BIC scoring function
-        score = BIC(data_unrolled, pd=self.pd)
+        score = (score_class or BIC)(data_unrolled, pd=self.pd)
         
         # Initial ordering: all variables (lagged + current)
         order = [v for v in range((self.lag_max + 1) * N)]
         
         # Create GST trees only for current-time variables (last N in order)
-        gsts_dict = {v: GST(v, score) for v in order[-N:]}
+        gsts_dict = {v: GST(v, score, descending=(grow_order == 'descending')) for v in order[-N:]}
         
         # Run TS-BOSS optimization
         self.order_, self.gsts_ = self._optimize_ordering(order, gsts_dict, N)
